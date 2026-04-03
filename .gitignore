@@ -6,6 +6,17 @@ __pycache__/
 # C extensions
 *.so
 
+# Ignore datasets and images
+/GTSRB_db/
+*.zip
+*.csv
+
+# Ignore Python cache and environment files
+__pycache__/
+*.pyc
+.env
+venv/
+
 # Distribution / packaging
 .Python
 build/
