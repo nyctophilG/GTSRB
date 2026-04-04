@@ -79,6 +79,9 @@ def main():
 
     print("Custom Decoder Active! Press 'q' to quit.")
 
+    last_valid_sign = "Waiting for sign..."
+    last_valid_confidence = 0.0
+
     while True:
         # 1. Read the raw byte data from the Wi-Fi stream
         bytes_data += stream.read(4096)
@@ -131,16 +134,27 @@ def main():
                 
             label_idx = predicted_idx.item()
             confidence_score = confidence.item() * 100
-            sign_name = gtsrb_classes[label_idx]
+            current_sign_name = gtsrb_classes[label_idx]
 
-            if confidence_score > 70:
-                display_text = f"{sign_name} ({confidence_score:.1f}%)"
-                cv2.rectangle(frame, (10, 20), (700, 60), (0, 0, 0), -1)
+            # --- NEW: The Memory Update Logic ---
+            # We ONLY overwrite the memory if the model is extremely confident (80%+)
+            if confidence_score > 80:
+                last_valid_sign = current_sign_name
+                last_valid_confidence = confidence_score
+
+            # --- NEW: The Stable Drawing Logic ---
+            # Always draw the black background block so the text is highly readable
+            cv2.rectangle(frame, (10, 20), (700, 60), (0, 0, 0), -1)
+
+            # We always draw from the memory, completely ignoring single-frame errors
+            if last_valid_confidence > 0:
+                display_text = f"{last_valid_sign} ({last_valid_confidence:.1f}%)"
                 cv2.putText(frame, display_text, (15, 50), 
                             cv2.FONT_HERSHEY_SIMPLEX, 1, (0, 255, 0), 2)
             else:
-                cv2.putText(frame, "No Sign Detected", (15, 50), 
-                            cv2.FONT_HERSHEY_SIMPLEX, 1, (0, 0, 255), 2)
+                # This only shows at the very beginning before any sign is detected
+                cv2.putText(frame, "Waiting for sign...", (15, 50), 
+                            cv2.FONT_HERSHEY_SIMPLEX, 1, (0, 255, 255), 2)
 
             cv2.imshow('Traffic Sign Recognition App', frame)
 
