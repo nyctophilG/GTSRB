@@ -1,5 +1,5 @@
 # GTSRB
-i am making a project which can be able to read traffic sign by cam and tell you what that sign mean 
+Real-time traffic sign recognition using PyTorch (ResNet18) and OpenCV video streaming.
 
 Dataset Setup
 
